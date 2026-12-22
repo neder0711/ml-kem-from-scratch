@@ -74,12 +74,22 @@ loops. Level 1 therefore disadvantages ML-KEM; level 2 shows its real performanc
 Educational implementation: Python is not constant-time (side-channel attacks are possible),
 and it is much slower than optimized C/AVX2 implementations. Not for production use.
 
-## Visual demo (for the screen recording)
+## Visual demo
 
 ```bash
+pip install cryptography   # optional: reference tests and optimized-library level
 python demo_gui.py
 ```
 
 A window (Tkinter, included with Python) shows Bob and Alice exchanging a key step by step:
-1 · KeyGen → 2 · Encaps → 3 · Decaps (same key on both sides), an attack with a tampered
-ciphertext (implicit rejection), the test suite, and a live benchmark chart against X25519 and RSA.
+
+- **KeyGen → Encaps → Decaps**: the same 32-byte key on both sides, for ML-KEM-512, 768 or 1024.
+- **Attack: tamper c**: one bit of the ciphertext is flipped, so Bob gets a random key (implicit rejection).
+- **Run tests**: the full test suite, 50 cycles per level.
+- **Compare all**: ML-KEM-512/768/1024, X25519, RSA-2048 and RSA-3072, from scratch and in an optimized library.
+- **Compare**: one ML-KEM level against X25519, RSA-3072 or both: speed ratios, sizes and security.
+- **Reset**: clears the keys, the log and the chart.
+
+Each time is the mean of 50 runs from scratch and 200 runs for the library (5 runs for RSA KeyGen,
+which is very slow). `compare.py` uses more runs and is the reference for the published figures.
+pyca/cryptography does not offer ML-KEM-512, so that level is measured from scratch only.
